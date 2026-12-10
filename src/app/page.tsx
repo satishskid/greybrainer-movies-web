@@ -6,6 +6,7 @@ import { SITE_DESCRIPTION, absoluteUrl } from "@/lib/site";
 import { StudioEnquiry } from "@/components/StudioEnquiry";
 import { AudienceProofBar } from "@/components/AudienceProofBar";
 import { FeedConnect } from "@/components/FeedConnect";
+import { ScrollHeroStage } from "@/components/ScrollHeroStage";
 import type { SiteArticle } from "@/lib/articleTypes";
 
 export const dynamic = "force-dynamic";
@@ -36,19 +37,21 @@ export function HomeContent({ articles }: { articles: SiteArticle[] }) {
       "@type": "ListItem", position: i + 1, name: a.title, url: absoluteUrl(`/reviews/${a.slug}`),
     })) },
   };
+  const featured = articles.find(a => a.kind === "review") || articles[0];
+  const categorySummaries = categories.map(c => ({
+    kind: c.kind,
+    title: c.title,
+    count: articles.filter(a => a.kind === c.kind).length,
+  }));
   return (
-    <main className="flex-1 bg-slate-950 pb-16 text-slate-300">
+    <main className="flex-1 bg-[#05070c] pb-16 text-slate-300">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <header className="border-b border-slate-700 pb-8 pt-28">
-          <p className="text-xs font-semibold uppercase text-teal-300">Film intelligence · Editorial research</p>
-          <h1 className="mt-3 text-4xl font-bold leading-tight text-white sm:text-5xl">Greybrainer Movies</h1>
-          <p className="mt-4 max-w-3xl text-lg leading-8">What worked. Why it worked. What could be better. Evidence-linked film analysis for writers, directors and producers.</p>
-          <nav aria-label="Report categories" className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-            {categories.map(c => <a key={c.kind} href={`#${c.kind}`} className="text-white underline decoration-teal-600 underline-offset-4">{c.title} <span className="text-slate-400">{articles.filter(a => a.kind === c.kind).length}</span></a>)}
-            <Link href="/reviews" className="font-semibold text-teal-300">All {articles.length} reports <ArrowRight className="inline h-4 w-4" /></Link>
-          </nav>
-        </header>
+      <ScrollHeroStage
+        totalReports={articles.length}
+        categories={categorySummaries}
+        featured={featured ? { slug: featured.slug, title: featured.title, categoryLabel: featured.categoryLabel, verdict: featured.verdict } : undefined}
+      />
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-6">
         <AudienceProofBar className="my-6" />
         {articles.length === 0 && <p className="py-12">Reports are temporarily unavailable. Please try again shortly.</p>}
         {categories.map(category => {
