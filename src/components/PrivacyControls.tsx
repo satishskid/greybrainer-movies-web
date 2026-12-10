@@ -19,6 +19,7 @@ function subscribe(onChange: () => void) {
 
 export function PrivacyControls({ enabled }: { enabled: boolean }) {
   const [open, setOpen] = useState(false);
+  const [customize, setCustomize] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [analyticsChoice, setAnalyticsChoice] = useState<boolean | null>(null);
@@ -34,8 +35,6 @@ export function PrivacyControls({ enabled }: { enabled: boolean }) {
     if (document.getElementById("greybrainer-gtm")) return;
     const target = window as unknown as { dataLayer: unknown[] };
     target.dataLayer = target.dataLayer || [];
-    // Google ads remain denied even when Meta marketing consent is granted.
-    // Google's queue accepts array-like command arguments, including arrays.
     function command(...args: unknown[]) { target.dataLayer.push(args); }
     command("consent", "default", { analytics_storage: analytics ? "granted" : "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
     command("set", "ads_data_redaction", true);
@@ -50,34 +49,112 @@ export function PrivacyControls({ enabled }: { enabled: boolean }) {
   }, [enabled, consent]);
 
   function choose(value: string) {
+    const hadTracking = preferences.analytics || preferences.marketing;
     try { localStorage.setItem(CONSENT_KEY, value); }
     catch { setStorageError(true); return; }
-    // A full reload removes previously loaded tracking scripts after withdrawal.
-    window.location.reload();
+    setOpen(false);
+    setCustomize(false);
+    setDismissed(true);
+    // Only reload when withdrawing previously granted tracking scripts; otherwise close smoothly in place.
+    if (hadTracking && value === "necessary") {
+      window.location.reload();
+    } else if (value !== "necessary") {
+      window.dispatchEvent(new StorageEvent("storage", { key: CONSENT_KEY, newValue: value }));
+    }
   }
 
+  const showPrompt = open || (enabled && consent !== "unavailable" && !preferences.decided && !dismissed);
+
   return <>
-    <footer className="mt-auto flex flex-wrap gap-5 border-t border-slate-700 px-6 py-5 text-sm text-slate-300">
-      <a href="/privacy" className="underline">Privacy</a>
-      <button type="button" onClick={() => { setAnalyticsChoice(null); setMarketingChoice(null); setStorageError(false); setOpen(true); }} className="underline">Privacy choices</button>
+    <footer className="mt-auto flex flex-wrap gap-5 border-t border-slate-800 px-6 py-4 text-xs text-slate-400">
+      <a href="/privacy" className="hover:text-slate-200">Privacy</a>
+      <button type="button" onClick={() => { setAnalyticsChoice(null); setMarketingChoice(null); setStorageError(false); setCustomize(true); setOpen(true); }} className="hover:text-slate-200">Cookie preferences</button>
     </footer>
-    {(open || (enabled && consent !== "unavailable" && !preferences.decided && !dismissed)) && <section aria-label="Privacy choices" className="fixed inset-x-0 bottom-0 z-50 max-h-[60dvh] overflow-y-auto border-t border-slate-700 bg-slate-950/95 px-4 py-3 text-white shadow-lg backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0 lg:max-w-md">
-          <h2 className="text-sm font-semibold">Your privacy choices</h2>
-          <p className="mt-0.5 text-xs leading-5 text-slate-300">Optional tracking stays off unless you accept it. <a className="underline" href="/privacy">Privacy notice</a></p>
+
+    {showPrompt && (
+      <aside
+        aria-label="Cookie preferences"
+        className="fixed bottom-4 right-4 left-4 sm:left-auto z-50 sm:w-[360px] rounded-2xl border border-slate-700/80 bg-[#0b0f17]/95 p-4 text-slate-200 shadow-2xl backdrop-blur-md"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs leading-5 text-slate-300">
+            We use optional cookies for analytics.{" "}
+            <a className="text-slate-200 underline underline-offset-2 hover:text-white" href="/privacy">Privacy</a>
+          </p>
+          <button
+            type="button"
+            aria-label="Dismiss cookie notice"
+            onClick={() => { setOpen(false); setCustomize(false); setDismissed(true); }}
+            className="shrink-0 rounded-full px-1.5 py-0.5 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+          >
+            ✕
+          </button>
         </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={analyticsChoice ?? preferences.analytics} onChange={event => setAnalyticsChoice(event.target.checked)} className="h-4 w-4 shrink-0" /><span><strong>Analytics</strong> <span className="text-slate-400">· Google Analytics</span></span></label>
-          <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={marketingChoice ?? preferences.marketing} onChange={event => setMarketingChoice(event.target.checked)} className="h-4 w-4 shrink-0" /><span><strong>Marketing</strong> <span className="text-slate-400">· Meta Pixel</span></span></label>
+
+        {customize && (
+          <div className="mt-3 space-y-2 border-t border-slate-800 pt-3">
+            <label className="flex items-center justify-between gap-2 text-xs text-slate-300">
+              <span><strong>Analytics</strong> <span className="text-slate-500">· Google Analytics</span></span>
+              <input type="checkbox" checked={analyticsChoice ?? preferences.analytics} onChange={e => setAnalyticsChoice(e.target.checked)} className="h-4 w-4 accent-[#E63946]" />
+            </label>
+            <label className="flex items-center justify-between gap-2 text-xs text-slate-300">
+              <span><strong>Marketing</strong> <span className="text-slate-500">· Meta Pixel</span></span>
+              <input type="checkbox" checked={marketingChoice ?? preferences.marketing} onChange={e => setMarketingChoice(e.target.checked)} className="h-4 w-4 accent-[#E63946]" />
+            </label>
+          </div>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {customize ? (
+            <>
+              <button
+                type="button"
+                onClick={() => choose(consentValue(analyticsChoice ?? preferences.analytics, marketingChoice ?? preferences.marketing))}
+                className="rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-white"
+              >
+                Save choices
+              </button>
+              <button
+                type="button"
+                onClick={() => choose("necessary")}
+                className="rounded-full border border-slate-600 px-3.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-400"
+              >
+                Essential only
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => choose(consentValue(true, true))}
+                className="rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-white"
+              >
+                Accept
+              </button>
+              <button
+                type="button"
+                onClick={() => choose("necessary")}
+                className="rounded-full border border-slate-600 px-3.5 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-400"
+              >
+                Essential only
+              </button>
+              <button
+                type="button"
+                onClick={() => setCustomize(true)}
+                className="ml-auto text-xs text-slate-400 hover:text-slate-200"
+              >
+                Manage
+              </button>
+            </>
+          )}
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <button onClick={() => choose("necessary")} className="rounded-full border border-slate-500 px-4 py-1.5">Reject optional</button>
-          <button onClick={() => choose(consentValue(analyticsChoice ?? preferences.analytics, marketingChoice ?? preferences.marketing))} className="rounded-full border border-slate-500 px-4 py-1.5">Save choices</button>
-          <button onClick={() => { setOpen(false); setDismissed(true); }} className="px-3 py-1.5 underline">Close</button>
-        </div>
-        {storageError && <p role="alert" className="mt-3">Your choice could not be saved. Optional tracking remains unchanged; enable browser storage to change it.</p>}
-      </div>
-    </section>}
+
+        {storageError && (
+          <p role="alert" className="mt-2 text-[11px] text-amber-300">
+            Could not save choice; enable browser storage to persist preferences.
+          </p>
+        )}
+      </aside>
+    )}
   </>;
 }
