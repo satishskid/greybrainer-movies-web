@@ -116,7 +116,11 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
           <h2 id="research-heading" className="text-2xl font-bold text-white">{bodyHeading}</h2>
           {/* Backend-escaped HTML; headings shift down one level so the page keeps one h1. Text is unchanged, which the receipt check relies on. */}
           <div className="prose prose-invert mt-6 max-w-none prose-headings:text-white prose-h2:text-xl prose-h3:text-lg prose-p:leading-relaxed prose-p:text-slate-300 prose-a:text-teal-300 prose-li:text-slate-300 prose-strong:text-white"
-            dangerouslySetInnerHTML={{ __html: (article.contentHtml ?? "").replace(/<(\/?)h([1-5])>/g, (_, close, level) => `<${close}h${Number(level) + 1}>`) }} />
+            dangerouslySetInnerHTML={{
+              __html: (article.contentHtml ?? "")
+                .replace(/<h[1-6][^>]*>\s*Evidence\s+and\s+Limitations\s*<\/h[1-6]>[\s\S]*?(?=<h[1-6]|<p>\s*<em>\s*Sources\s+consulted|$)/gi, "")
+                .replace(/<(\/?)h([1-5])>/g, (_, close, level) => `<${close}h${Number(level) + 1}>`)
+            }} />
         </section>
 
         {relatedArticles.length > 0 && (
@@ -133,8 +137,8 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
         )}
 
         <p className="mt-12 border-t border-slate-800/80 pt-4 text-xs text-slate-500">
-          Greybrainer Editorial · Scores and pacing curves are editorial craft assessments.{" "}
-          <Link href="/method" className="underline hover:text-slate-300">Methodology &amp; disclosures</Link>.
+          Greybrainer Editorial · Independent film criticism and craft analysis; verify key details and use your own judgment.{" "}
+          <Link href="/method" className="underline hover:text-slate-300">Methodology</Link>.
         </p>
 
         <ImageCredits attribution={article.imageAttribution} imageUrl={article.posterImageUrl || article.coverImageUrl} />

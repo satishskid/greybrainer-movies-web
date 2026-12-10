@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { ReviewArticle } from "./ReviewArticle";
@@ -5,6 +6,8 @@ import { getAllArticles, getArticleBySlug } from "@/lib/articles";
 import type { SiteArticle } from "@/lib/articleTypes";
 import { articleSchemaFacts, publicationDate } from "@/lib/article-schema";
 import { absoluteUrl, publicAuthorName, SITE_BRAND, SITE_DESCRIPTION, SITE_NAME, toPlainText } from "@/lib/site";
+
+const getCachedArticle = cache((slug: string) => getArticleBySlug(slug));
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -14,7 +17,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getArticleBySlug(slug);
+  const article = await getCachedArticle(slug);
   if (!article) return { title: "Not Found | Greybrainer" };
   const title = article.seoTitle || `${article.title} Review`;
   const description = article.seoDescription || article.verdict || article.excerpt || SITE_DESCRIPTION;
@@ -49,13 +52,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ReviewPage({ params }: Props) {
   const { slug } = await params;
-  const article = await getArticleBySlug(slug);
+  const [article, articles] = await Promise.all([
+    getCachedArticle(slug),
+    getAllArticles(12),
+  ]);
 
   if (!article) {
     notFound();
   }
 
-  const articles = await getAllArticles();
   const relatedArticles = getRelatedArticles(article, articles);
   const jsonLd = buildArticleJsonLd(article, relatedArticles);
 
