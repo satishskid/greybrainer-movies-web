@@ -9,7 +9,7 @@
     "html_handling": "none",
     "not_found_handling": "none",
     "binding": "ASSETS",
-    "run_worker_first": ["/*", "!/_next/static/*", "!/*/_next/static/*"]
+    "run_worker_first": ["/*", "!/_next/static/*", "!/*/_next/static/*", "!/specials/*"]
   },
   "account_id": "9f4998a66a5d7bd7a230d0222544fbe6",
   "workers_dev": true,

@@ -172,6 +172,12 @@ export function ScrollHeroStage({ totalReports, categories, featured }: Props) {
               >
                 Explore all {totalReports} reports <ArrowRight className="h-4 w-4" />
               </Link>
+              <a
+                href="/specials/craft-over-stardom-2026/index.html"
+                className="inline-flex items-center gap-2 rounded-full border border-[#d4a656]/60 bg-[#14110c]/80 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#f5f0e8] transition-colors duration-200 hover:border-[#d4a656] hover:bg-[#1e1911]"
+              >
+                2026 Visual Special <ArrowRight className="h-3.5 w-3.5 text-[#d4a656]" />
+              </a>
               {featured && (
                 <Link
                   href={`/reviews/${featured.slug}`}
