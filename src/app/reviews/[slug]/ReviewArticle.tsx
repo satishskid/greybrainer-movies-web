@@ -10,15 +10,31 @@ interface ReviewArticleProps {
   relatedArticles?: SiteArticle[];
 }
 
-const reviewed = (article: SiteArticle) =>
-  (article.craftmatics ?? []).filter(c => c.status === "reviewed" && typeof c.score === "number" && !!c.evidence && !!c.improvement);
+const topRevisions = (article: SiteArticle) => {
+  const seen = new Set<string>();
+  return (article.craftmatics ?? [])
+    .filter(c => c.status === "reviewed" && typeof c.score === "number" && !!c.evidence && !!c.improvement)
+    .sort((a, b) => (a.score ?? 4) - (b.score ?? 4))
+    .filter(c => {
+      const key = (c.improvement || "").trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 3);
+};
 
 export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticleProps) {
   const finding = article.searchHeadline || article.verdict || article.excerpt;
   const published = article.status === "published" && article.publishedAt
     ? new Date(article.publishedAt).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" })
     : null;
-  const revisions = reviewed(article);
+  const isDispatch = /^cinema-dispatch/i.test(article.slug) || /cinema dispatch/i.test(article.title);
+  const isComparativeEssay = /^research-/i.test(article.slug) || /^greybrainer research/i.test(article.title);
+  const isLongformFeature = isDispatch || isComparativeEssay;
+  const sectionLabel = isDispatch ? "Cinema Dispatch" : isComparativeEssay ? "Editorial Essay" : "Film Review";
+  const bodyHeading = isDispatch ? "The Dispatch" : isComparativeEssay ? "The Essay" : "The Review";
+  const revisions = topRevisions(article);
   const layers = article.layers ?? [];
 
   return (
@@ -32,8 +48,8 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
           )}
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-teal-300">
-              <Link href="/reviews" className="hover:text-white">Research</Link>
-              {" · "}{article.categoryLabel}{article.year ? ` · ${article.year}` : ""}
+              <Link href="/reviews" className="hover:text-white">{sectionLabel}</Link>
+              {article.year ? ` · ${article.year}` : ""}
             </p>
             <h1 className="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl">{article.title}</h1>
             {finding && <p className="mt-4 text-lg leading-8 text-slate-200">{finding}</p>}
@@ -44,22 +60,20 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
           </div>
         </header>
 
-        <aside aria-label="Research limitations" className="mt-6 border-l-2 border-amber-400 pl-4 text-sm leading-6 text-slate-300">
-          {article.historicalArchive
-            ? 'From the Greybrainer archive, restored with its original publication date. It has not been re-approved under the current editorial process. '
-            : 'AI-assisted research, reviewed by an editor before publication. '}
-          Scores, timings and the waveform are interpretations of the film and its sources,
-          not measured audience data. Check claims and suggested edits against the film before making production decisions.
-          {article.historicalArchive && article.originalSourceUrl?.startsWith('https://medium.com/') && (
-            <> <a href={article.originalSourceUrl} rel="noopener noreferrer" className="text-teal-300 underline">Original publication</a>.</>
-          )}
-        </aside>
+        {article.historicalArchive && (
+          <aside aria-label="Archive note" className="mt-6 border-l-2 border-amber-400 pl-4 text-sm leading-6 text-slate-300">
+            From the Greybrainer archive, restored with its original publication date.
+            {article.originalSourceUrl?.startsWith('https://medium.com/') && (
+              <> <a href={article.originalSourceUrl} rel="noopener noreferrer" className="text-teal-300 underline">Original publication</a>.</>
+            )}
+          </aside>
+        )}
 
         {/* 2. Three-layer assessment */}
-        {layers.length > 0 && (
+        {!isLongformFeature && layers.length > 0 && (
           <section aria-labelledby="layers-heading" className="mt-10">
             <h2 id="layers-heading" className="text-2xl font-bold text-white">Three-layer assessment</h2>
-            <p className="mt-2 text-sm text-slate-400">Research scores out of 10 from the analysis below{article.overallScore ? `; overall ${article.overallScore}/10` : ""}.</p>
+            <p className="mt-2 text-sm text-slate-400">Editorial craft scores out of 10{article.overallScore ? ` · overall ${article.overallScore}/10` : ""}.</p>
             <div className="mt-5 grid gap-5 sm:grid-cols-3">
               {layers.map(layer => (
                 <div key={layer.label} className="border-t border-slate-700 pt-4">
@@ -78,35 +92,29 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
         )}
 
         {/* 3. Morphokinetics */}
-        {(!article.historicalArchive || (article.engagementMoments?.length ?? 0) > 0) && <MorphokineticsWaveform movieTitle={article.title} teaserText={article.morphokineticsTeaser} moments={article.engagementMoments} />}
+        {!isLongformFeature && (!article.historicalArchive || (article.engagementMoments?.length ?? 0) > 0) && <MorphokineticsWaveform movieTitle={article.title} teaserText={article.morphokineticsTeaser} moments={article.engagementMoments} />}
 
         {/* 4. Craftmatics */}
-        {!article.historicalArchive && <CraftmaticsReport criteria={article.craftmatics} />}
+        {!isLongformFeature && !article.historicalArchive && <CraftmaticsReport criteria={article.craftmatics} />}
 
-        {/* 5. Revisions and tradeoffs */}
-        {!article.historicalArchive && <section aria-labelledby="revisions-heading" className="mt-10">
-          <h2 id="revisions-heading" className="text-2xl font-bold text-white">Revisions to test</h2>
-          {revisions.length ? (
-            <ol className="mt-5 space-y-5">
-              {revisions.map(c => (
-                <li key={c.id} className="border-l-2 border-amber-400 pl-4">
-                  <p className="text-xs uppercase tracking-wider text-slate-500">{c.label} · {c.department}</p>
-                  <p className="mt-1 leading-7 text-slate-200">{c.improvement}</p>
-                  {c.tradeOff && <p className="mt-1 text-sm text-slate-400"><strong className="text-slate-300">Trade-off: </strong>{c.tradeOff}</p>}
-                  {c.preserve && <p className="mt-1 text-sm text-slate-400"><strong className="text-slate-300">Preserve: </strong>{c.preserve}</p>}
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="mt-3 text-sm leading-6 text-slate-400">
-              No editor-reviewed revisions yet. The full research below includes the analysis&apos;s own suggested improvements; those have not been editorially approved.
-            </p>
-          )}
+        {/* 5. Top 3 high-leverage revisions */}
+        {!isLongformFeature && !article.historicalArchive && revisions.length > 0 && <section aria-labelledby="revisions-heading" className="mt-10">
+          <h2 id="revisions-heading" className="text-2xl font-bold text-white">Key revisions to test</h2>
+          <p className="mt-2 text-sm text-slate-400">Highest-leverage notes from the craft rubric above.</p>
+          <ol className="mt-5 space-y-5">
+            {revisions.map(c => (
+              <li key={c.id} className="border-l-2 border-amber-400 pl-4">
+                <p className="text-xs uppercase tracking-wider text-slate-500">{c.label} · {c.department} · {c.score}/4</p>
+                <p className="mt-1 leading-7 text-slate-200">{c.improvement}</p>
+                {c.tradeOff && <p className="mt-1 text-sm text-slate-400"><strong className="text-slate-300">Trade-off: </strong>{c.tradeOff}</p>}
+              </li>
+            ))}
+          </ol>
         </section>}
 
-        {/* 6. Full research */}
+        {/* 6. Full review / feature body */}
         <section aria-labelledby="research-heading" className="mt-12 border-t border-slate-800 pt-10">
-          <h2 id="research-heading" className="text-2xl font-bold text-white">Full research</h2>
+          <h2 id="research-heading" className="text-2xl font-bold text-white">{bodyHeading}</h2>
           {/* Backend-escaped HTML; headings shift down one level so the page keeps one h1. Text is unchanged, which the receipt check relies on. */}
           <div className="prose prose-invert mt-6 max-w-none prose-headings:text-white prose-h2:text-xl prose-h3:text-lg prose-p:leading-relaxed prose-p:text-slate-300 prose-a:text-teal-300 prose-li:text-slate-300 prose-strong:text-white"
             dangerouslySetInnerHTML={{ __html: (article.contentHtml ?? "").replace(/<(\/?)h([1-5])>/g, (_, close, level) => `<${close}h${Number(level) + 1}>`) }} />
@@ -114,7 +122,7 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
 
         {relatedArticles.length > 0 && (
           <section aria-labelledby="related-heading" className="mt-14 border-t border-slate-800 pt-8">
-            <h2 id="related-heading" className="text-xl font-bold text-white">Related research</h2>
+            <h2 id="related-heading" className="text-xl font-bold text-white">More from Greybrainer</h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-3">
               {relatedArticles.map(related => (
                 <li key={related.slug}>
@@ -124,6 +132,11 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
             </ul>
           </section>
         )}
+
+        <p className="mt-12 border-t border-slate-800/80 pt-4 text-xs text-slate-500">
+          Greybrainer Editorial · Scores and pacing curves are editorial craft assessments.{" "}
+          <Link href="/method" className="underline hover:text-slate-300">Methodology &amp; disclosures</Link>.
+        </p>
 
         <ImageCredits attribution={article.imageAttribution} imageUrl={article.posterImageUrl || article.coverImageUrl} />
 

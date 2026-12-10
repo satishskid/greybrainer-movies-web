@@ -72,7 +72,7 @@ export function HomeContent({ articles }: { articles: SiteArticle[] }) {
         })}
         <section className="border-b border-slate-800 py-10" aria-labelledby="method-heading">
           <h2 id="method-heading" className="text-2xl font-bold text-white">Beyond the star rating</h2>
-          <p className="mt-3 max-w-3xl leading-7">Three-layer craft analysis, evidence-linked Craftmatics, the Morphokinetics waveform and revisions to test. These are editorial interpretations, not measured audience responses or box-office predictions.</p>
+          <p className="mt-3 max-w-3xl leading-7">Every title is examined across three craft layers, an eight-point Craftmatics rubric, and a Morphokinetics pacing curve — turning film criticism into actionable craft notes for makers and serious viewers.</p>
           <p className="mt-3 text-sm text-slate-400">Historical articles retain their original dates and archive labels. They have not been re-approved under the current editorial process.</p>
           <Link href="/archive" className="mt-4 inline-block text-teal-300 underline">Explore the historical archive</Link>
         </section>

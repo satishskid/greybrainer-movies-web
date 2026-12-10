@@ -14,7 +14,7 @@ export function MorphokineticsWaveform({ movieTitle, teaserText, moments = [] }:
   return (
     <section className="my-10 border-y border-slate-700 py-8">
       <h2 className="text-2xl font-bold text-white">Morphokinetics: how {movieTitle} moves and feels</h2>
-      <p className="mt-2 text-sm text-slate-400">Research-estimated emotional intensity, not measured audience retention. Positions are approximate proportions of the story.</p>
+      <p className="mt-2 text-sm text-slate-400">Emotional pacing and narrative tension mapped across the runtime.</p>
       {points.length >= 2 ? (
         <>
           <div className="mt-6 overflow-x-auto" tabIndex={0} aria-label="Waveform chart; scroll sideways on small screens"><svg role="img" aria-label={`Research-supported emotional intensity for ${movieTitle}`} viewBox="0 0 720 280" className="w-full min-w-[600px]">
@@ -23,7 +23,7 @@ export function MorphokineticsWaveform({ movieTitle, teaserText, moments = [] }:
             {points.map((point, index) => <circle key={index} cx={x(point.position)} cy={y(point.intensity)} r="4" fill="#2dd4bf"><title>{`${Math.round(point.position * 100)}%: ${point.event} (${point.intensity}/10)`}</title></circle>)}
             <text x="45" y="267" fill="#cbd5e1" fontSize="12">Beginning</text><text x="675" y="267" textAnchor="end" fill="#cbd5e1" fontSize="12">End</text>
           </svg></div>
-          {teaserText && <details className="mt-4 border-y border-slate-700 py-3"><summary className="cursor-pointer font-semibold text-teal-300">Research interpretation</summary><p className="mt-3 leading-7 text-slate-200">{teaserText}</p></details>}
+          {teaserText && <details className="mt-4 border-y border-slate-700 py-3"><summary className="cursor-pointer font-semibold text-teal-300">Pacing notes</summary><p className="mt-3 leading-7 text-slate-200">{teaserText}</p></details>}
           <ol className="mt-4 grid gap-4 sm:grid-cols-2">{points.map((point, index) => <li key={index} className="border-l-2 border-teal-400 pl-3"><span className="text-sm font-semibold text-teal-300">{Math.round(point.position * 100)}% · {point.intensity}/10</span><p className="mt-1 text-sm leading-6 text-slate-200">{point.event}</p>{point.emotion && <p className="text-xs text-slate-400">{point.emotion}</p>}</li>)}</ol>
         </>
       ) : <><p className="mt-5 text-sm text-slate-400">A research-supported timeline is not available for this report. No pacing curve has been inferred from its overall score.</p>{teaserText && <p className="mt-4 leading-7 text-slate-200">{teaserText}</p>}</>}

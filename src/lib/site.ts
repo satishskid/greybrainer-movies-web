@@ -9,7 +9,7 @@ export const SITE_URL = (
 export const NOINDEX = SITE_URL !== "https://movies.greybrain.in";
 
 export const SITE_DESCRIPTION =
-  "Film analysis for the people who make films: what works, what does not, why, and what could change. AI-assisted research, checked against sources and approved by an editor.";
+  "Evidence-linked film criticism, three-layer craft breakdowns, and editorial essays for writers, directors, and cinema lovers.";
 
 export function absoluteUrl(path = "/") {
   if (/^https?:\/\//i.test(path)) return path;
