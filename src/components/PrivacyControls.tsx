@@ -61,18 +61,20 @@ export function PrivacyControls({ enabled }: { enabled: boolean }) {
       <a href="/privacy" className="underline">Privacy</a>
       <button type="button" onClick={() => { setAnalyticsChoice(null); setMarketingChoice(null); setStorageError(false); setOpen(true); }} className="underline">Privacy choices</button>
     </footer>
-    {(open || (enabled && consent !== "unavailable" && !preferences.decided && !dismissed)) && <section aria-label="Privacy choices" className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-slate-600 bg-slate-950 p-5 text-white shadow-lg">
-      <div className="mx-auto max-w-5xl">
-        <h2 className="text-lg font-semibold">Your privacy choices</h2>
-        <p className="mt-2 text-sm leading-6">Choose independently. Optional tracking stays off unless you accept its category. <a className="underline" href="/privacy">Privacy notice</a></p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={analyticsChoice ?? preferences.analytics} onChange={event => setAnalyticsChoice(event.target.checked)} className="mt-1 h-4 w-4 shrink-0" /><span><strong className="block">Analytics</strong>Google Analytics: visits and confirmed enquiry counts.</span></label>
-          <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={marketingChoice ?? preferences.marketing} onChange={event => setMarketingChoice(event.target.checked)} className="mt-1 h-4 w-4 shrink-0" /><span><strong className="block">Marketing</strong>Meta Pixel: page visits for marketing measurement.</span></label>
+    {(open || (enabled && consent !== "unavailable" && !preferences.decided && !dismissed)) && <section aria-label="Privacy choices" className="fixed inset-x-0 bottom-0 z-50 max-h-[60dvh] overflow-y-auto border-t border-slate-700 bg-slate-950/95 px-4 py-3 text-white shadow-lg backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0 lg:max-w-md">
+          <h2 className="text-sm font-semibold">Your privacy choices</h2>
+          <p className="mt-0.5 text-xs leading-5 text-slate-300">Optional tracking stays off unless you accept it. <a className="underline" href="/privacy">Privacy notice</a></p>
         </div>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button onClick={() => choose("necessary")} className="border border-slate-400 px-4 py-2">Reject optional</button>
-          <button onClick={() => choose(consentValue(analyticsChoice ?? preferences.analytics, marketingChoice ?? preferences.marketing))} className="border border-slate-400 px-4 py-2">Save choices</button>
-          <button onClick={() => { setOpen(false); setDismissed(true); }} className="px-4 py-2 underline">Close</button>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={analyticsChoice ?? preferences.analytics} onChange={event => setAnalyticsChoice(event.target.checked)} className="h-4 w-4 shrink-0" /><span><strong>Analytics</strong> <span className="text-slate-400">· Google Analytics</span></span></label>
+          <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={marketingChoice ?? preferences.marketing} onChange={event => setMarketingChoice(event.target.checked)} className="h-4 w-4 shrink-0" /><span><strong>Marketing</strong> <span className="text-slate-400">· Meta Pixel</span></span></label>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <button onClick={() => choose("necessary")} className="rounded-full border border-slate-500 px-4 py-1.5">Reject optional</button>
+          <button onClick={() => choose(consentValue(analyticsChoice ?? preferences.analytics, marketingChoice ?? preferences.marketing))} className="rounded-full border border-slate-500 px-4 py-1.5">Save choices</button>
+          <button onClick={() => { setOpen(false); setDismissed(true); }} className="px-3 py-1.5 underline">Close</button>
         </div>
         {storageError && <p role="alert" className="mt-3">Your choice could not be saved. Optional tracking remains unchanged; enable browser storage to change it.</p>}
       </div>

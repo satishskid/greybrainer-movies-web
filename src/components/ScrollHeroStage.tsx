@@ -150,7 +150,7 @@ export function ScrollHeroStage({ totalReports, categories, featured }: Props) {
       aria-label="Greybrainer Film Intelligence"
       className="relative bg-[#05070c] border-b border-slate-800/80 md:h-[210svh]"
     >
-      <div className="md:sticky md:top-0 md:min-h-[100svh] flex flex-col justify-between mx-auto max-w-7xl px-5 sm:px-8 pt-24 pb-10">
+      <div className="md:sticky md:top-0 md:min-h-[100svh] flex flex-col justify-between mx-auto max-w-7xl px-5 sm:px-8 pt-28 sm:pt-24 pb-10">
         {/* Top Masthead & Headline */}
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
@@ -217,8 +217,8 @@ export function ScrollHeroStage({ totalReports, categories, featured }: Props) {
         {/* Scroll-Drawn Morphokinetics Waveform */}
         <div className="my-6 rounded-[24px] border border-slate-800/90 bg-[#080c13] px-4 py-5 sm:px-6">
           <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
-            <span>Morphokinetics · Narrative Tension Curve</span>
-            <span className="hidden sm:inline">Scroll to trace the three craft layers ↓</span>
+            <span>Morphokinetics · Illustrative tension curve</span>
+            <span className="hidden sm:inline">Each review plots its own curve · scroll to trace the three layers ↓</span>
           </div>
           <svg
             viewBox="0 0 1000 240"

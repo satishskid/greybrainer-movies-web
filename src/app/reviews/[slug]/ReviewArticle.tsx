@@ -106,7 +106,6 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
               <li key={c.id} className="border-l-2 border-amber-400 pl-4">
                 <p className="text-xs uppercase tracking-wider text-slate-500">{c.label} · {c.department} · {c.score}/4</p>
                 <p className="mt-1 leading-7 text-slate-200">{c.improvement}</p>
-                {c.tradeOff && <p className="mt-1 text-sm text-slate-400"><strong className="text-slate-300">Trade-off: </strong>{c.tradeOff}</p>}
               </li>
             ))}
           </ol>
