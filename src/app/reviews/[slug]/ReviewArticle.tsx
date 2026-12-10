@@ -92,7 +92,7 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
         )}
 
         {/* 3. Morphokinetics */}
-        {!isLongformFeature && (!article.historicalArchive || (article.engagementMoments?.length ?? 0) > 0) && <MorphokineticsWaveform movieTitle={article.title} teaserText={article.morphokineticsTeaser} moments={article.engagementMoments} />}
+        {!isLongformFeature && (article.engagementMoments?.length ?? 0) >= 2 && <MorphokineticsWaveform movieTitle={article.title} teaserText={article.morphokineticsTeaser} moments={article.engagementMoments} />}
 
         {/* 4. Craftmatics */}
         {!isLongformFeature && !article.historicalArchive && <CraftmaticsReport criteria={article.craftmatics} />}
