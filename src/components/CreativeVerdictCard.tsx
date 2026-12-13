@@ -26,6 +26,8 @@ export function CreativeVerdictCard({ article, publishedDate }: Props) {
   const [copied, setCopied] = useState(false);
 
   const finding = article.searchHeadline || article.verdict || article.excerpt;
+  const cardImage = article.posterImageUrl || article.coverImageUrl;
+  const isLandscapeThumb = !article.posterImageUrl && !!article.coverImageUrl;
   const layers = article.layers ?? [];
   const criteria = article.craftmatics ?? [];
 
@@ -78,14 +80,14 @@ export function CreativeVerdictCard({ article, publishedDate }: Props) {
       {/* Main Card Body */}
       <div className="p-5 sm:p-7">
         {/* Identity + Takeaway */}
-        <div className={`grid gap-5 ${article.posterImageUrl ? "sm:grid-cols-[120px_1fr]" : ""}`}>
-          {article.posterImageUrl && (
+        <div className={`grid gap-5 ${cardImage ? (isLandscapeThumb ? "sm:grid-cols-[180px_1fr]" : "sm:grid-cols-[120px_1fr]") : ""}`}>
+          {cardImage && (
             <img
-              src={article.posterImageUrl}
-              alt={`${article.title} poster`}
-              width={120}
-              height={180}
-              className="aspect-[2/3] w-24 sm:w-[120px] rounded-lg object-cover shadow-md"
+              src={cardImage}
+              alt={`${article.title} artwork`}
+              width={isLandscapeThumb ? 180 : 120}
+              height={isLandscapeThumb ? 112 : 180}
+              className={`${isLandscapeThumb ? "aspect-[16/10] w-full sm:w-[180px]" : "aspect-[2/3] w-24 sm:w-[120px]"} rounded-lg object-cover shadow-md`}
             />
           )}
           <div className="min-w-0">
