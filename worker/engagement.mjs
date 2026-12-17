@@ -89,12 +89,12 @@ Classify and respond in strict JSON only.`;
 export async function handleEngagement(request, env) {
   const url = new URL(request.url);
   const parts = url.pathname.split('/').filter(Boolean);
-  // Expected: /api/engagement/:slug or /api/engagement/:slug/react or /api/engagement/:slug/comment
-  if (parts.length < 3 || parts[0] !== 'api' || parts[1] !== 'engagement') {
+  // Expected: /api/audience/engagement/:slug or /api/audience/engagement/:slug/react|comment
+  if (parts.length < 4 || parts[0] !== 'api' || parts[1] !== 'audience' || parts[2] !== 'engagement') {
     return null;
   }
-  const slug = parts[2];
-  const action = parts[3] || '';
+  const slug = parts[3];
+  const action = parts[4] || '';
   if (!SLUG_RE.test(slug)) return jsonResponse({ error: 'Invalid slug' }, 400);
   if (!env.DB) return jsonResponse({ error: 'Engagement database unavailable' }, 503);
 

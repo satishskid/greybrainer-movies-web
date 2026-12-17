@@ -38,7 +38,7 @@ export function ReaderVerdictDebate({ slug, title, verdict, layersText }: Reader
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/engagement/${encodeURIComponent(slug)}`)
+    fetch(`/api/audience/engagement/${encodeURIComponent(slug)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!active || !data) return;
@@ -56,7 +56,7 @@ export function ReaderVerdictDebate({ slug, title, verdict, layersText }: Reader
     if (voting) return;
     setVoting(true);
     try {
-      const res = await fetch(`/api/engagement/${encodeURIComponent(slug)}/react`, {
+      const res = await fetch(`/api/audience/engagement/${encodeURIComponent(slug)}/react`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ vote }),
@@ -78,7 +78,7 @@ export function ReaderVerdictDebate({ slug, title, verdict, layersText }: Reader
     setSubmitting(true);
     setNotice(null);
     try {
-      const res = await fetch(`/api/engagement/${encodeURIComponent(slug)}/comment`, {
+      const res = await fetch(`/api/audience/engagement/${encodeURIComponent(slug)}/comment`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
