@@ -1,5 +1,6 @@
 import app from 'vinext/server/fetch-handler';
 import { storefrontOriginAllowed, storefrontResponse } from '../src/lib/storefront-origin';
+import { handleEngagement } from './engagement.mjs';
 
 const CACHEABLE_PATH_RE = /^\/($|reviews(\/[a-z0-9-]+)?$)/i;
 
@@ -10,6 +11,10 @@ export default {
     }
 
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/engagement/')) {
+      const eng = await handleEngagement(request, env);
+      if (eng) return storefrontResponse(request, eng);
+    }
     const isGet = request.method === 'GET';
     const hasBypassQuery = url.searchParams.has('t') || url.searchParams.has('nocache');
     const isCacheable = isGet && !hasBypassQuery && CACHEABLE_PATH_RE.test(url.pathname);

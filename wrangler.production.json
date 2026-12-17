@@ -18,5 +18,13 @@
     { "binding": "BACKEND", "service": "greybrainer-production" },
     { "binding": "ENQUIRIES", "service": "greybrainer-production-enquiries" }
   ],
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "greybrainer-production",
+      "database_id": "4c1d0a73-195a-4137-8dbf-e27c5d48f067"
+    }
+  ],
   "vars": { "NEXT_PUBLIC_SITE_URL": "https://movies.greybrain.in" }
 }

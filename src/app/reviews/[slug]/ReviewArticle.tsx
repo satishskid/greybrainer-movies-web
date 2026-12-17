@@ -3,6 +3,7 @@ import type { SiteArticle } from "@/lib/articleTypes";
 import { MorphokineticsWaveform } from "@/components/MorphokineticsWaveform";
 import { CraftmaticsReport } from "@/components/CraftmaticsReport";
 import { CreativeVerdictCard } from "@/components/CreativeVerdictCard";
+import { ReaderVerdictDebate } from "@/components/ReaderVerdictDebate";
 import { ImageCredits } from "@/components/ImageCredits";
 import { FeedConnect } from "@/components/FeedConnect";
 
@@ -87,6 +88,16 @@ export function ReviewArticle({ article, relatedArticles = [] }: ReviewArticlePr
                 .replace(/<(\/?)h([1-5])>/g, (_, close, level) => `<${close}h${Number(level) + 1}>`)
             }} />
         </section>
+
+        {/* 2b. Interactive Reader Verdict & Decision AI Craft Debate */}
+        {!article.historicalArchive && (
+          <ReaderVerdictDebate
+            slug={article.slug}
+            title={article.title}
+            verdict={finding || ""}
+            layersText={layers.map((l) => `${l.title}: ${l.score}/10`).join(" · ")}
+          />
+        )}
 
         {/* 3. Forensic Craft Appendix (for filmmakers & deep readers — below the prose, zero top clutter) */}
         {!isLongformFeature && (
