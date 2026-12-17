@@ -59,15 +59,39 @@ Classify and respond in strict JSON only.`;
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      max_tokens: 280,
+      response_format: { type: 'json_object' },
+      max_tokens: 320,
       temperature: 0.2,
     });
-    const raw = typeof out === 'string'
-      ? out
-      : (out?.response || out?.choices?.[0]?.message?.content || '');
-    const match = String(raw).match(/\{[\s\S]*\}/);
-    if (!match) throw new Error('Non-JSON AI response');
-    const parsed = JSON.parse(match[0]);
+    let parsed;
+    if (out && typeof out.response === 'object' && out.response !== null) {
+      parsed = out.response;
+    } else {
+      const raw = typeof out === 'string'
+        ? out
+        : (out?.response || out?.choices?.[0]?.message?.content || '');
+      const text = String(raw).trim();
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        const start = text.indexOf('{');
+        const end = text.indexOf('}', start);
+        if (start === -1) throw new Error('Non-JSON AI response');
+        // Walk balanced braces for the first complete JSON object
+        let depth = 0, endIdx = -1, inStr = false, esc = false;
+        for (let i = start; i < text.length; i++) {
+          const ch = text[i];
+          if (esc) { esc = false; continue; }
+          if (ch === '\\') { esc = true; continue; }
+          if (ch === '"') { inStr = !inStr; continue; }
+          if (!inStr) {
+            if (ch === '{') depth++;
+            else if (ch === '}') { depth--; if (depth === 0) { endIdx = i; break; } }
+          }
+        }
+        parsed = JSON.parse(text.slice(start, (endIdx !== -1 ? endIdx : end) + 1));
+      }
+    }
     const lane = ['auto_reply', 'human_review', 'hold_spam'].includes(parsed.lane)
       ? parsed.lane
       : 'human_review';
